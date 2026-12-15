@@ -1,5 +1,4 @@
 
-WKS_FILE:intel-corei7-64:sota = "efiimage-sota.wks"
 WKS_FILE_DEPENDS:remove = "tezi-metadata virtual/dtb"
 
 OSTREE_KERNEL_ARGS:sota:append:intel-corei7-64 = "console=ttyS0,115200 root=LABEL=otaroot rootfstype=ext4 quiet logo.nologo vt.global_cursor_default=0 plymouth.ignore-serial-consoles splash fbcon=map:10 "
@@ -10,9 +9,10 @@ XENOMAI_KERNEL_ARGS = "audit=0 hpet=disable clocksource=tsc tsc=reliable intel_p
 OSTREE_KERNEL_ARGS:sota:append:intel-corei7-64:xenomai3 = " ${XENOMAI_KERNEL_ARGS} "
 OSTREE_KERNEL_ARGS:sota:append:intel-corei7-64:xenomai4 = " ${XENOMAI_KERNEL_ARGS} "
 
-OSTREE_BOOTLOADER:intel-corei7-64 = "grub"
+# GRUB keeps building images for the devices in the field; set it to "systemd-boot" in
+# local.conf for new devices. meta-updater derives EFI_PROVIDER and WKS_FILE from it.
+OSTREE_BOOTLOADER ?= "grub"
 OSTREE_DEPLOY_DEVICETREE:intel-corei7-64 = "0"
-EFI_PROVIDER:intel-corei7-64 = "grub-efi"
 SOTA_CLIENT_FEATURES:remove = "ubootenv"
 UBOOT_BINARY_OTA_IGNORE:intel-corei7-64 = "1"
 
