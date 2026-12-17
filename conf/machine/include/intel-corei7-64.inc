@@ -33,7 +33,8 @@ PREFERRED_VERSION_linux-xenomai-3 ?= "5.10.%"
 PREFERRED_PROVIDER_virtual/kernel:xenomai4 = "linux-xenomai-4"
 PREFERRED_VERSION_linux-xenomai-4 = "5.10.%"
 
-IMAGE_INSTALL:append = " grub-ota-fallback"
+# greenboot's boot counting through the GRUB environment; systemd-boot counts boots itself.
+IMAGE_INSTALL:append = "${@oe.utils.conditional('OSTREE_BOOTLOADER', 'grub', ' grub-ota-fallback', '', d)}"
 IMAGE_INSTALL:remove = " minnowboard-efi-startup network-configuration"
 # Default linux-yocto inherits toradex-kernel-localversion (KERNEL_LOCALVERSION
 # = -${TDX_VERSION}); these extensions apply only to the xenomai kernels.
