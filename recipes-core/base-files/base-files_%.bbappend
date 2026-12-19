@@ -22,6 +22,11 @@ do_install_basefilesissue () {
 do_install:append:intel-x86-common() {
 	# Replace fstab with our own for Intel Core i7-64
 	install -m 644 ${WORKDIR}/x86/fstab ${D}${sysconfdir}/fstab
+
+	if [ "${OSTREE_BOOTLOADER}" = "systemd-boot" ]; then
+		# ostree-boot-mounts mounts the ESP of the boot disk instead.
+		sed -i -e '\#/var/rootdirs/media/efi#d' ${D}${sysconfdir}/fstab
+	fi
 }
 
 do_install:append:cfs-support () {

@@ -39,6 +39,8 @@ PREFERRED_VERSION_linux-xenomai-4 = "5.10.%"
 
 # greenboot's boot counting through the GRUB environment; systemd-boot counts boots itself.
 IMAGE_INSTALL:append = "${@oe.utils.conditional('OSTREE_BOOTLOADER', 'grub', ' grub-ota-fallback', '', d)}"
+# The ESP and XBOOTLDR of the boot disk, automounted; mounting by label could pick another disk.
+IMAGE_INSTALL:append = "${@oe.utils.conditional('OSTREE_BOOTLOADER', 'systemd-boot', ' ostree-boot-mounts', '', d)}"
 IMAGE_INSTALL:remove = " minnowboard-efi-startup network-configuration"
 # Default linux-yocto inherits toradex-kernel-localversion (KERNEL_LOCALVERSION
 # = -${TDX_VERSION}); these extensions apply only to the xenomai kernels.
