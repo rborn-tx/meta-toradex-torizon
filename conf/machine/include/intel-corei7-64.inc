@@ -12,6 +12,10 @@ OSTREE_KERNEL_ARGS:sota:append:intel-corei7-64:xenomai4 = " ${XENOMAI_KERNEL_ARG
 # GRUB keeps building images for the devices in the field; set it to "systemd-boot" in
 # local.conf for new devices. meta-updater derives EFI_PROVIDER and WKS_FILE from it.
 OSTREE_BOOTLOADER ?= "grub"
+# systemd-boot devices keep /boot on an XBOOTLDR partition next to the ESP, both 512 MiB. The
+# size can't change once devices ship, so it doesn't follow meta-updater's default.
+OSTREE_SEPARATE_BOOT ?= "${@'1' if d.getVar('OSTREE_BOOTLOADER') == 'systemd-boot' else '0'}"
+OSTREE_EFI_SIZE ?= "524288"
 OSTREE_DEPLOY_DEVICETREE:intel-corei7-64 = "0"
 SOTA_CLIENT_FEATURES:remove = "ubootenv"
 UBOOT_BINARY_OTA_IGNORE:intel-corei7-64 = "1"
