@@ -16,6 +16,9 @@ SRC_URI = "\
     file://greenboot-logs \
     file://00_cleanup_uboot_vars.sh \
     file://01_log_rollback_info.sh \
+    file://01_log_rollback_info_systemd_boot.sh \
+    file://redboot-auto-reboot-systemd-boot \
+    file://redboot-auto-reboot-systemd-boot.conf \
     "
 
 S = "${WORKDIR}/git"
@@ -23,7 +26,26 @@ S = "${WORKDIR}/git"
 SRCREV = "2552ba5584a96f1d7930c74f199b816c19e20129"
 PV = "0.15.8+git${SRCPV}"
 
-RDEPENDS:${PN} = "bash"
+# Confirming an update and spotting a rollback depend on how the bootloader counts boots:
+# through the U-Boot environment, which Torizon's GRUB emulates, or by systemd-boot itself.
+PACKAGES =+ "${PN}-fw-env ${PN}-systemd-boot"
+GREENBOOT_BOOTLOADER = "${@'systemd-boot' if d.getVar('OSTREE_BOOTLOADER') == 'systemd-boot' else 'fw-env'}"
+
+RDEPENDS:${PN} = "bash ${PN}-${GREENBOOT_BOOTLOADER}"
+RDEPENDS:${PN}-fw-env = "bash"
+
+FILES:${PN}-fw-env = "\
+    ${sysconfdir}/greenboot/green.d/00_cleanup_uboot_vars.sh \
+    ${sysconfdir}/greenboot/green.d/01_log_rollback_info.sh \
+    ${libexecdir}/greenboot/redboot-auto-reboot \
+    "
+# systemd-bless-boot.service marks the entry good once boot-complete.target, and so greenboot's
+# health checks, succeed.
+FILES:${PN}-systemd-boot = "\
+    ${sysconfdir}/greenboot/green.d/01_log_rollback_info_systemd_boot.sh \
+    ${libexecdir}/greenboot/redboot-auto-reboot-systemd-boot \
+    ${systemd_system_unitdir}/redboot-auto-reboot.service.d \
+    "
 
 inherit systemd
 
@@ -55,6 +77,10 @@ do_install() {
     install -m 755 ${WORKDIR}/greenboot-status ${D}${libexecdir}/greenboot
     install -m 755 ${WORKDIR}/greenboot-logs ${D}${libexecdir}/greenboot
     install -m 755 ${WORKDIR}/redboot-auto-reboot ${D}${libexecdir}/greenboot
+    install -m 755 ${WORKDIR}/redboot-auto-reboot-systemd-boot ${D}${libexecdir}/greenboot
+    install -d ${D}${systemd_system_unitdir}/redboot-auto-reboot.service.d
+    install -m 644 ${WORKDIR}/redboot-auto-reboot-systemd-boot.conf \
+        ${D}${systemd_system_unitdir}/redboot-auto-reboot.service.d/systemd-boot.conf
 
     # required scripts for success boot
     install -d ${D}${sysconfdir}/greenboot/check/required.d
@@ -66,6 +92,7 @@ do_install() {
     install -d ${D}${sysconfdir}/greenboot/green.d
     install -m 755 ${WORKDIR}/00_cleanup_uboot_vars.sh ${D}${sysconfdir}/greenboot/green.d
     install -m 755 ${WORKDIR}/01_log_rollback_info.sh ${D}${sysconfdir}/greenboot/green.d
+    install -m 755 ${WORKDIR}/01_log_rollback_info_systemd_boot.sh ${D}${sysconfdir}/greenboot/green.d
 
     # scripts to run in RED boot state
     install -d ${D}${sysconfdir}/greenboot/red.d

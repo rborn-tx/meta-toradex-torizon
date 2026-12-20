@@ -1,0 +1,21 @@
+#!/bin/sh
+# Runs when greenboot's health checks fail. While systemd-boot still counts the booted entry's
+# tries, rebooting retries it and, once they run out, falls back to the previous deployment.
+
+. /usr/libexec/greenboot/greenboot-logs
+
+if [ "$(/usr/lib/systemd/systemd-bless-boot status 2>/dev/null)" = "indeterminate" ]; then
+	log_to_console "Update error: boot checks failed. Rebooting..."
+	log_rollback_info
+	reboot
+	exit 0
+fi
+
+# should never reach here (failed boot checks without doing an update). Maybe filesystem corruption?
+log_to_console "Critical error: boot checks failed but update not in progress. Device requires intervention!"
+
+# let's forcibly start Aktualizr-Torizon
+# if the device is provisioned, we can at least try to recover with a system update
+systemctl start --ignore-dependencies aktualizr-torizon
+
+exit 1
