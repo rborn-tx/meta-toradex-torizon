@@ -12,6 +12,7 @@ SRC_URI = " \
   file://gateway.url \
   file://root.crt \
   file://aktualizr-tmpfiles.conf \
+  file://rollback-systemd-boot.toml \
   https://github.com/uptane/ota-tuf/releases/download/v${UPTANE_SIGN_PV}/cli-${UPTANE_SIGN_PV}.tgz;unpack=0;name=uptanesign \
 "
 
@@ -55,7 +56,11 @@ do_install:append() {
 
     install -m 0700 -d ${D}${libdir}/sota/conf.d 
     install -m 0644 ${S}/config/sota-device-cred.toml ${D}/${libdir}/sota/conf.d/20-sota-device-cred.toml
-    install -m 0644 ${S}/config/sota-uboot-env.toml ${D}/${libdir}/sota/conf.d/30-rollback.toml
+    if [ "${OSTREE_BOOTLOADER}" = "systemd-boot" ]; then
+        install -m 0644 ${WORKDIR}/rollback-systemd-boot.toml ${D}/${libdir}/sota/conf.d/30-rollback.toml
+    else
+        install -m 0644 ${S}/config/sota-uboot-env.toml ${D}/${libdir}/sota/conf.d/30-rollback.toml
+    fi
     
     install -m 0644 ${WORKDIR}/gateway.url ${D}/${libdir}/sota/gateway.url
     install -m 0644 ${WORKDIR}/root.crt ${D}/${libdir}/sota/root.crt

@@ -1,0 +1,4 @@
+# systemd-boot counts boots and falls back by itself, and systemd-bless-boot marks a boot good:
+# there is no bootloader environment for aktualizr to update.
+[bootloader]
+rollback_mode = "none"
