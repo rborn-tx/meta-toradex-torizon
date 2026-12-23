@@ -23,6 +23,15 @@ for dev in `fdisk -l 2>/dev/null | grep -o "^/dev/[[:alnum:]]*"`; do
                 continue
             fi
 
+            # do not mount if a unit drop-in excludes the partition: space-separated
+            # device paths, for partitions that something else mounts on demand
+            case " $USERMOUNT_IGNORE " in
+                *" $dev "*)
+                    echo "Partition $dev is in USERMOUNT_IGNORE and will not be mounted."
+                    continue
+                    ;;
+            esac
+
             # mount partition
             echo "Mounting $dev partition."
             udisksctl mount -b $dev 2>/dev/null || true
